@@ -876,6 +876,9 @@
         html5QrScanner = null;
       }
       state.isCameraScanning = false;
+      isScanProcessingLock = false;
+      lastScannedCode = '';
+      lastScannedTime = 0;
       const modal = document.getElementById('modal-camera-scanner');
       if (modal) modal.classList.add('hidden');
     };
@@ -3601,6 +3604,7 @@
 
     let lastScannedCode = '';
     let lastScannedTime = 0;
+    let isScanProcessingLock = false;
     let scanFrameCount = 0;
 
     window.updateScannerDiagnostics = ({ camState, scanState, rawResult, errorMsg }) => {
@@ -3623,72 +3627,83 @@
     };
 
     window.processDetectedQrCode = async (rawQrText, sourceLabel = 'Kamera QR') => {
+      if (!state.isCameraScanning) return;
       if (!rawQrText) return;
       const rawStr = String(rawQrText).trim();
       if (!rawStr) return;
 
       const now = Date.now();
-      if (rawStr === lastScannedCode && now - lastScannedTime < 2500) return;
+      // Cegah pemrosesan & bunyi berulang selama jeda 1.8 detik atau jika QR yang sama masih tertangkap kamera (< 4.5 detik)
+      if (isScanProcessingLock) return;
+      if (rawStr === lastScannedCode && now - lastScannedTime < 4500) return;
+
+      isScanProcessingLock = true;
       lastScannedCode = rawStr;
       lastScannedTime = now;
 
-      window.updateScannerDiagnostics({
-        scanState: '🎯 QR Code Berhasil Terbaca!',
-        rawResult: rawStr,
-        errorMsg: ''
-      });
-
-      const resEl = document.getElementById('qr-scan-result');
-      if (resEl) {
-        resEl.className = "text-xs font-bold text-blue-800 bg-blue-100 p-2.5 rounded-xl border border-blue-300";
-        resEl.textContent = `🔍 QR Terbaca: "${rawStr}" — Mencari data siswa...`;
-      }
-
-      let normalizedNisn = rawStr.replace(/^SISWA[-_:\s]*/i, '').trim();
-      const digitMatch = normalizedNisn.match(/\d{4,20}/);
-      if (digitMatch && !state.students.some(s => String(s.nisn).trim() === normalizedNisn)) {
-        normalizedNisn = digitMatch[0];
-      }
-
-      const matchedStudent = state.students.find(s =>
-        String(s.nisn).trim() === normalizedNisn ||
-        String(s.nisn).trim() === rawStr ||
-        String(s.id).trim() === normalizedNisn ||
-        String(s.id).trim() === rawStr
-      );
-
-      if (!matchedStudent) {
+      try {
         window.updateScannerDiagnostics({
-          scanState: '⚠️ QR Terbaca, Siswa Tidak Ditemukan',
-          rawResult: `${rawStr} (NISN: ${normalizedNisn})`,
-          errorMsg: `Data siswa dengan NISN "${normalizedNisn}" tidak ditemukan di database.`
+          scanState: '🎯 QR Code Berhasil Terbaca!',
+          rawResult: rawStr,
+          errorMsg: ''
         });
+
+        const resEl = document.getElementById('qr-scan-result');
         if (resEl) {
-          resEl.className = "text-xs font-bold text-rose-800 bg-rose-100 p-2.5 rounded-xl border border-rose-300";
-          resEl.textContent = `❌ QR Terbaca (${rawStr}), tetapi NISN "${normalizedNisn}" tidak terdaftar!`;
+          resEl.className = "text-xs font-bold text-blue-800 bg-blue-100 p-2.5 rounded-xl border border-blue-300";
+          resEl.textContent = `🔍 QR Terbaca: "${rawStr}" — Mencari data siswa...`;
         }
-        window.showToast(`QR Terbaca (${normalizedNisn}), namun siswa tidak ditemukan!`, 'error');
-        return;
-      }
 
-      await window.recordAttendance(matchedStudent.nisn, 'Hadir', sourceLabel);
+        let normalizedNisn = rawStr.replace(/^SISWA[-_:\s]*/i, '').trim();
+        const digitMatch = normalizedNisn.match(/\d{4,20}/);
+        if (digitMatch && !state.students.some(s => String(s.nisn).trim() === normalizedNisn)) {
+          normalizedNisn = digitMatch[0];
+        }
 
-      const modal = document.getElementById('modal-camera-scanner');
-      if (modal && state.isCameraScanning) {
-        modal.classList.remove('hidden');
-      }
+        const matchedStudent = state.students.find(s =>
+          String(s.nisn).trim() === normalizedNisn ||
+          String(s.nisn).trim() === rawStr ||
+          String(s.id).trim() === normalizedNisn ||
+          String(s.id).trim() === rawStr
+        );
 
-      window.updateScannerDiagnostics({
-        camState: '🟢 Kamera Aktif',
-        scanState: `✅ Tercatat Hadir: ${matchedStudent.name} (${matchedStudent.classId})`,
-        rawResult: `${rawStr} → NISN: ${matchedStudent.nisn}`,
-        errorMsg: ''
-      });
+        if (!matchedStudent) {
+          window.updateScannerDiagnostics({
+            scanState: '⚠️ QR Terbaca, Siswa Tidak Ditemukan',
+            rawResult: `${rawStr} (NISN: ${normalizedNisn})`,
+            errorMsg: `Data siswa dengan NISN "${normalizedNisn}" tidak ditemukan di database.`
+          });
+          if (resEl) {
+            resEl.className = "text-xs font-bold text-rose-800 bg-rose-100 p-2.5 rounded-xl border border-rose-300";
+            resEl.textContent = `❌ QR Terbaca (${rawStr}), tetapi NISN "${normalizedNisn}" tidak terdaftar!`;
+          }
+          window.showToast(`QR Terbaca (${normalizedNisn}), namun siswa tidak ditemukan!`, 'error');
+          return;
+        }
 
-      const updatedResEl = document.getElementById('qr-scan-result');
-      if (updatedResEl) {
-        updatedResEl.className = "text-xs font-bold text-emerald-800 bg-emerald-100 p-2.5 rounded-xl border border-emerald-300";
-        updatedResEl.textContent = `✅ BERHASIL: ${matchedStudent.name} (${matchedStudent.classId}) — NISN ${matchedStudent.nisn} tercatat HADIR!`;
+        await window.recordAttendance(matchedStudent.nisn, 'Hadir', sourceLabel);
+
+        const modal = document.getElementById('modal-camera-scanner');
+        if (modal && state.isCameraScanning) {
+          modal.classList.remove('hidden');
+        }
+
+        window.updateScannerDiagnostics({
+          camState: '🟢 Kamera Aktif',
+          scanState: `✅ Tercatat: ${matchedStudent.name} (${matchedStudent.classId}) — Siap QR berikutnya`,
+          rawResult: `${rawStr} → NISN: ${matchedStudent.nisn}`,
+          errorMsg: ''
+        });
+
+        const updatedResEl = document.getElementById('qr-scan-result');
+        if (updatedResEl) {
+          updatedResEl.className = "text-xs font-bold text-emerald-800 bg-emerald-100 p-2.5 rounded-xl border border-emerald-300";
+          updatedResEl.textContent = `✅ BERHASIL: ${matchedStudent.name} (${matchedStudent.classId}) — NISN ${matchedStudent.nisn} tercatat! Silakan arahkan kartu berikutnya.`;
+        }
+      } finally {
+        setTimeout(() => {
+          isScanProcessingLock = false;
+        }, 1800);
       }
     };
 
@@ -3708,14 +3723,14 @@
 
       scanFrameCount = 0;
       fallbackScanTimer = setInterval(async () => {
-        if (!state.isCameraScanning) return;
+        if (!state.isCameraScanning || isScanProcessingLock) return;
         const vid = videoElement || document.querySelector('#qr-reader-box video');
         if (!vid || vid.readyState < 2 || vid.videoWidth === 0) return;
 
         scanFrameCount++;
-        if (scanFrameCount % 5 === 0) {
+        if (scanFrameCount % 6 === 0) {
           const scanEl = document.getElementById('diag-scan-status');
-          if (scanEl && !scanEl.textContent.includes('Tercatat Hadir')) {
+          if (scanEl && !scanEl.textContent.includes('Tercatat:')) {
             scanEl.textContent = `🔄 Mencari QR Code... (Frame #${scanFrameCount} • ${vid.videoWidth}x${vid.videoHeight})`;
           }
         }
@@ -3730,7 +3745,7 @@
               inversionAttempts: 'attemptBoth'
             });
             if (qrCode && qrCode.data) {
-              window.processDetectedQrCode(qrCode.data, 'Kamera QR (jsQR)');
+              await window.processDetectedQrCode(qrCode.data, 'Kamera QR (jsQR)');
               return;
             }
           } catch (e) {}
@@ -3740,11 +3755,11 @@
           try {
             const barcodes = await nativeDetector.detect(vid);
             if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-              window.processDetectedQrCode(barcodes[0].rawValue, 'Kamera QR (Native)');
+              await window.processDetectedQrCode(barcodes[0].rawValue, 'Kamera QR (Native)');
             }
           } catch (e) {}
         }
-      }, 150);
+      }, 220);
     }
 
     window.startCameraWithConfig = async (cameraIdOrMode = null) => {
@@ -3954,6 +3969,9 @@
       if (!modal) return;
       modal.classList.remove('hidden');
       state.isCameraScanning = true;
+      isScanProcessingLock = false;
+      lastScannedCode = '';
+      lastScannedTime = 0;
 
       try {
         if (window.parent && window.parent !== window) {
