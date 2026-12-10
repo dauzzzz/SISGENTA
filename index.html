@@ -3,24 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1e62d0" />
+  <meta name="theme-color" content="#6d28d9" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SISGENTA" />
   <title>SISGENTA - Sistem Administrasi & Presensi SDN Gedongboyountung</title>
-  <link rel="icon" type="image/png" sizes="192x192" href="https://placehold.co/192x192/1e62d0/ffffff.png?text=SISGENTA" />
-  <link rel="apple-touch-icon" sizes="192x192" href="https://placehold.co/192x192/1e62d0/ffffff.png?text=SISGENTA" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://placehold.co/192x192/6d28d9/ffffff.png?text=SISGENTA" />
+  <link rel="apple-touch-icon" sizes="192x192" href="https://placehold.co/192x192/6d28d9/ffffff.png?text=SISGENTA" />
   <link id="dynamic-pwa-manifest" rel="manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Poppins', sans-serif;
-      background-color: #f3f6f9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f5f3ff;
       color: #334155;
       margin: 0;
       padding: 0;
@@ -32,7 +34,7 @@
       width: 100vw;
       height: 100vh;
       overflow-y: auto;
-      background-color: #f3f6f9;
+      background-color: #f5f3ff;
       z-index: 99999;
     }
 
@@ -155,7 +157,7 @@
     }
 
     .glass-card {
-      background: #1e62d0;
+      background: linear-gradient(90deg, #6d28d9 0%, #7c3aed 55%, #5b21b6 100%);
       color: #ffffff;
       border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
@@ -172,16 +174,14 @@
   </div>
 
   <script type="module">
-    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwukd1IjMhjaO4cI_nlKHkSq8ym391sg62hZTvFkcwOn9EhLu0Ly78QOO160v58SeBJSA/exec";
+    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_SISGENTA_DRIVE_UPLOAD/exec";
     const IS_PREVIEW = false;
 
     const firebaseConfig = {
- apiKey: "AIzaSyBh3rDToKKyTAFLh02RU3R4sQE96R-IngU",
-  authDomain: "sisgenta.firebaseapp.com",
-  projectId: "sisgenta",
-  storageBucket: "sisgenta.firebasestorage.app",
-  messagingSenderId: "79640623264",
-  appId: "1:79640623264:web:a9a392dcd047df7d0171c5"
+      apiKey: "AIzaSyD-SISGENTA-FALLBACK",
+      authDomain: "sdn-gedongboyountung.firebaseapp.com",
+      projectId: "sdn-gedongboyountung",
+      storageBucket: "sdn-gedongboyountung.appspot.com"
     };
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -205,8 +205,8 @@
       try {
         // PENTING UNTUK ANDROID: Server WebAPK Google Chrome Android mewajibkan URL ikon HTTPS publik (bukan blob:/base64 panjang)
         // agar pembuatan paket aplikasi (WebAPK) di layar HP Android berhasil dan tidak macet.
-        const publicIcon192 = "https://placehold.co/192x192/1e62d0/ffffff.png?text=SISGENTA";
-        const publicIcon512 = "https://placehold.co/512x512/1e62d0/ffffff.png?text=SISGENTA";
+        const publicIcon192 = "https://placehold.co/192x192/6d28d9/ffffff.png?text=SISGENTA";
+        const publicIcon512 = "https://placehold.co/512x512/6d28d9/ffffff.png?text=SISGENTA";
 
         const startUrl = window.location.origin + window.location.pathname;
         const manifestObj = {
@@ -220,8 +220,8 @@
           scope: window.location.origin + "/",
           display: "standalone",
           orientation: "any",
-          background_color: "#1e293b",
-          theme_color: "#1e62d0",
+          background_color: "#2e1065",
+          theme_color: "#6d28d9",
           prefer_related_applications: false,
           icons: [
             { src: publicIcon192, sizes: "192x192", type: "image/png", purpose: "any" },
@@ -541,12 +541,15 @@
       return null;
     };
 
-    // Sinkronisasi Otomatis Kalender Libur Nasional dari API Publik Indonesia
+    // Sinkronisasi Otomatis Kalender Libur Nasional dari API Publik Indonesia (non-blocking)
     async function syncNationalHolidaysFromAPI() {
       const yearsToSync = [new Date().getFullYear(), new Date().getFullYear() + 1];
       for (const y of yearsToSync) {
         try {
-          const res = await fetch(`https://dayoffapi.vercel.app/api?year=${y}`);
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(`https://dayoffapi.vercel.app/api?year=${y}`, { signal: controller.signal });
+          clearTimeout(tid);
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data)) {
@@ -565,7 +568,7 @@
         } catch (e) {}
       }
     }
-    syncNationalHolidaysFromAPI();
+    setTimeout(() => { syncNationalHolidaysFromAPI(); }, 800);
 
     window.updatePrintSetting = (feature, key, value) => {
       if (!state.printSettings[feature]) state.printSettings[feature] = { paper: 'A4', orientation: 'portrait' };
@@ -894,55 +897,113 @@
 
     function renderLogin() {
       const previewBadge = IS_PREVIEW ? `
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1">
-          <div class="font-black uppercase tracking-wider text-[10px] text-amber-700">⚡ Mode Preview Aktif (In-Memory)</div>
+        <div class="bg-purple-50/90 border border-purple-200 rounded-2xl p-3 text-[11px] text-purple-950 space-y-1">
+          <div class="font-bold uppercase tracking-wider text-[10px] text-purple-700">⚡ Mode Preview Aktif</div>
           <div>• <b>Admin:</b> <code>admin@sdngedong.sch.id</code> / 123456</div>
-          <div>• <b>Guru Wali:</b> NIP <code>0545772673230302</code> / 123456</div>
+          <div>• <b>Guru:</b> NIP <code>0545772673230302</code> / 123456</div>
           <div>• <b>Siswa:</b> NISN <code>3195240210</code> / 123456</div>
         </div>
       ` : '';
 
       return `
-        <div class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-          <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
-            <div class="text-center space-y-2">
-              ${renderSchoolLogoHtml("w-16 h-16", "text-lg")}
-              <h1 class="text-2xl font-black text-slate-900 tracking-tight">${state.schoolInfo.name || 'SDN Gedongboyountung'}</h1>
-              <p class="text-xs text-slate-500 font-medium">Sistem Terpadu Administrasi, Presensi & Karakter Siswa</p>
+        <div class="min-h-screen relative flex items-center justify-center p-4 overflow-hidden select-none" style="background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 45%, #ede9fe 100%);">
+          <!-- Dekorasi Gelombang Latar Belakang Ungu Modern (SVG Ringan & Cepat) -->
+          <svg class="absolute inset-0 w-full h-full object-cover pointer-events-none" viewBox="0 0 1440 900" preserveAspectRatio="none">
+            <path fill="#5b21b6" fill-opacity="0.45" d="M0,0 L1440,0 L1440,260 C1120,340 860,120 480,240 C240,315 110,270 0,220 Z"></path>
+            <path fill="#f5f3ff" fill-opacity="0.92" d="M0,370 C280,260 560,470 920,360 C1180,280 1330,220 1440,210 L1440,900 L0,900 Z"></path>
+            <path fill="#7c3aed" fill-opacity="0.22" d="M0,780 C380,870 740,680 1120,760 C1290,795 1380,760 1440,730 L1440,900 L0,900 Z"></path>
+          </svg>
+
+          <!-- Kartu Login Utama Putih Elegan -->
+          <div class="relative z-10 w-full max-w-[390px] bg-white rounded-[28px] shadow-[0_20px_50px_rgba(76,29,149,0.28)] border-2 border-white overflow-hidden">
+            
+            <!-- Header Ungu dengan Lengkungan Gelombang Bawah -->
+            <div class="relative pt-7 pb-11 px-6 text-center text-white" style="background: linear-gradient(160deg, #9333ea 0%, #6d28d9 55%, #4c1d95 100%);">
+              <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-white text-[#6d28d9] flex items-center justify-center shadow-md">
+                ${state.schoolInfo.logo
+                  ? `<img src="${state.schoolInfo.logo}" alt="Logo" class="w-11 h-11 rounded-full object-contain" />`
+                  : `<svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`
+                }
+              </div>
+              <h1 class="text-2xl font-extrabold tracking-tight text-white">Welcome</h1>
+              <p class="text-xs text-purple-100 font-medium mt-0.5">Masuk ke akun Anda</p>
+              <p class="text-[10px] text-purple-200/90 font-semibold mt-0.5">${state.schoolInfo.name || 'SDN Gedongboyountung'}</p>
+
+              <!-- Lengkungan Wave Putih di Bawah Header -->
+              <svg class="absolute bottom-0 left-0 w-full h-6 text-white" viewBox="0 0 400 32" preserveAspectRatio="none">
+                <path fill="currentColor" d="M0,16 C110,36 270,-4 400,18 L400,32 L0,32 Z"></path>
+              </svg>
             </div>
 
-            ${previewBadge}
+            <!-- Form Input Login -->
+            <div class="px-6 pt-2 pb-6 space-y-3.5 bg-white">
+              ${previewBadge}
 
-            <div class="flex bg-slate-100 p-1.5 rounded-2xl gap-1">
-              <button type="button" onclick="window.setLoginRole('Admin')" id="tab-role-Admin" class="flex-1 py-2.5 text-xs font-bold rounded-xl bg-blue-600 text-white shadow-xs cursor-pointer">Admin</button>
-              <button type="button" onclick="window.setLoginRole('Guru')" id="tab-role-Guru" class="flex-1 py-2.5 text-xs font-bold rounded-xl text-slate-600 cursor-pointer">Guru</button>
-              <button type="button" onclick="window.setLoginRole('Siswa')" id="tab-role-Siswa" class="flex-1 py-2.5 text-xs font-bold rounded-xl text-slate-600 cursor-pointer">Siswa</button>
-            </div>
+              <!-- Tab Gabungan Admin & Guru + Tab Siswa -->
+              <div class="flex bg-purple-50/90 p-1 rounded-2xl gap-1 border border-purple-100">
+                <button type="button" onclick="window.setLoginRole('AdminGuru')" id="tab-role-AdminGuru" class="flex-1 py-2 text-xs font-bold rounded-xl text-white shadow-xs cursor-pointer transition-all" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">Admin / Guru</button>
+                <button type="button" onclick="window.setLoginRole('Siswa')" id="tab-role-Siswa" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-600 hover:text-purple-700 cursor-pointer transition-all">Siswa</button>
+              </div>
 
-            <form id="login-form" class="space-y-4">
-              <input type="hidden" id="login-role" value="Admin" />
-              <div>
-                <label id="label-username" class="text-xs font-bold text-slate-700 block mb-1.5">Email / Username Admin</label>
-                <input type="text" id="login-username" required value="${IS_PREVIEW ? 'admin@sdngedong.sch.id' : ''}" placeholder="Masukkan Email Admin" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <form id="login-form" class="space-y-3">
+                <input type="hidden" id="login-role" value="AdminGuru" />
+                
+                <!-- Input Username / Email / NIP / NISN dengan Ikon User -->
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                  </span>
+                  <input type="text" id="login-username" required value="${IS_PREVIEW ? 'admin@sdngedong.sch.id' : ''}" placeholder="Email Admin atau NIP Guru" aria-label="Username" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 focus:outline-none transition-all" />
+                </div>
+
+                <!-- Input Password dengan Ikon Gembok & Tombol Intip Password -->
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                  </span>
+                  <input type="password" id="login-password" required value="${IS_PREVIEW ? '123456' : ''}" placeholder="Password" aria-label="Password" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 focus:outline-none transition-all" />
+                  <button type="button" onclick="window.toggleLoginPasswordVisibility()" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-purple-700 cursor-pointer">
+                    <svg id="eye-icon-login" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="login-role-hint" class="text-slate-400 font-medium">Admin (Email) / Guru (NIP)</span>
+                  <button type="button" onclick="window.showToast('Hubungi Admin Sekolah untuk reset kata sandi akun Anda.')" class="font-bold text-[#6d28d9] hover:underline cursor-pointer">Lupa Password?</button>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="w-full py-3 text-white font-bold rounded-xl text-xs shadow-[0_8px_20px_rgba(109,40,217,0.32)] hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer" style="background: linear-gradient(90deg, #7c3aed 0%, #5b21b6 100%);">
+                  Login
+                </button>
+              </form>
+
+              <div class="relative flex items-center justify-center py-0.5">
+                <div class="border-t border-slate-200 w-full"></div>
+                <span class="bg-white px-3 text-[11px] text-slate-400 font-medium">atau</span>
+                <div class="border-t border-slate-200 w-full"></div>
               </div>
-              <div>
-                <label class="text-xs font-bold text-slate-700 block mb-1.5">Kata Sandi</label>
-                <input type="password" id="login-password" required value="${IS_PREVIEW ? '123456' : ''}" placeholder="Masukkan Kata Sandi" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              </div>
-              <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer">
-                Masuk ke Aplikasi
-              </button>
-              <button type="button" onclick="window.triggerInstallPwa()" class="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs transition-all cursor-pointer flex items-center justify-center gap-2">
+
+              <button type="button" onclick="window.triggerInstallPwa()" class="w-full py-2.5 bg-purple-50 hover:bg-purple-100 text-[#5b21b6] border border-purple-200 font-bold rounded-xl text-xs transition-all cursor-pointer flex items-center justify-center gap-2">
                 <span>📲</span>
                 <span>Install Aplikasi SISGENTA di HP</span>
               </button>
-            </form>
+
+              <p class="text-center text-[11px] text-slate-500 pt-0.5">
+                Belum memiliki akun? <button type="button" onclick="window.showToast('Akun Guru & Siswa dibuat otomatis oleh Admin Sekolah.')" class="font-bold text-[#6d28d9] hover:underline cursor-pointer">Hubungi Admin</button>
+              </p>
+            </div>
           </div>
         </div>
 
         ${renderPwaInstallGuideModal()}
       `;
     }
+
+    window.toggleLoginPasswordVisibility = () => {
+      const inp = document.getElementById('login-password');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
 
     function renderPwaInstallGuideModal() {
       return `
@@ -999,26 +1060,34 @@
     }
 
     window.setLoginRole = (role) => {
-      document.getElementById('login-role').value = role;
-      ['Admin', 'Guru', 'Siswa'].forEach(r => {
+      const roleInp = document.getElementById('login-role');
+      if (roleInp) roleInp.value = role;
+      ['AdminGuru', 'Siswa'].forEach(r => {
         const btn = document.getElementById(`tab-role-${r}`);
         if (btn) {
-          btn.className = r === role
-            ? 'flex-1 py-2.5 text-xs font-bold rounded-xl bg-blue-600 text-white shadow-xs cursor-pointer'
-            : 'flex-1 py-2.5 text-xs font-bold rounded-xl text-slate-600 cursor-pointer';
+          if (r === role) {
+            btn.className = 'flex-1 py-2 text-xs font-bold rounded-xl text-white shadow-xs cursor-pointer transition-all';
+            btn.style.background = 'linear-gradient(90deg, #7c3aed, #5b21b6)';
+          } else {
+            btn.className = 'flex-1 py-2 text-xs font-bold rounded-xl text-slate-600 hover:text-purple-700 cursor-pointer transition-all';
+            btn.style.background = 'transparent';
+          }
         }
       });
-      const lbl = document.getElementById('label-username');
       const inp = document.getElementById('login-username');
-      if (role === 'Admin') {
-        lbl.textContent = 'Email / Username Admin';
-        inp.value = IS_PREVIEW ? 'admin@sdngedong.sch.id' : '';
-      } else if (role === 'Guru') {
-        lbl.textContent = 'NIP Guru';
-        inp.value = IS_PREVIEW ? '0545772673230302' : '';
+      const hint = document.getElementById('login-role-hint');
+      if (role === 'AdminGuru') {
+        if (inp) {
+          inp.placeholder = 'Email Admin atau NIP Guru';
+          inp.value = IS_PREVIEW ? 'admin@sdngedong.sch.id' : '';
+        }
+        if (hint) hint.textContent = 'Admin (Email) / Guru (NIP)';
       } else {
-        lbl.textContent = 'NISN Siswa';
-        inp.value = IS_PREVIEW ? '3195240210' : '';
+        if (inp) {
+          inp.placeholder = 'Masukkan NISN Siswa';
+          inp.value = IS_PREVIEW ? '3195240210' : '';
+        }
+        if (hint) hint.textContent = 'Login Siswa memakai NISN';
       }
     };
 
@@ -1027,21 +1096,42 @@
       const role = document.getElementById('login-role').value;
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value.trim();
+      const submitBtn = document.getElementById('btn-login-submit');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Memproses Login...';
+      }
+
+      const restoreBtn = () => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Login';
+        }
+      };
 
       if (IS_PREVIEW) {
-        if (role === 'Admin') {
-          state.currentUser = { id: 'ADMIN-1', name: state.schoolInfo.principal || 'Administrator', role: 'Admin', username };
-          showToast(`Selamat datang Admin (${state.currentUser.name})`);
-        } else if (role === 'Guru') {
-          const found = state.teachers.find(t => t.nip === username && (t.password || '123456') === password);
-          if (!found) return showToast('NIP atau Kata Sandi Guru tidak valid!', 'error');
-          state.currentUser = { id: found.id, name: found.name, role: 'Guru', username: found.nip, classAssignment: found.classAssignment };
-          state.filterAttClass = found.classAssignment && found.classAssignment !== 'Semua Kelas' ? found.classAssignment : 'Semua';
-          state.filterRecapClass = state.filterAttClass;
-          showToast(`Selamat datang, ${found.name} (${found.classAssignment})`);
+        if (role === 'AdminGuru') {
+          if (username.includes('@')) {
+            state.currentUser = { id: 'ADMIN-1', name: state.schoolInfo.principal || 'Administrator', role: 'Admin', username };
+            showToast(`Selamat datang Admin (${state.currentUser.name})`);
+          } else {
+            const found = state.teachers.find(t => String(t.nip || '').trim() === username && (t.password || '123456') === password);
+            if (!found) {
+              restoreBtn();
+              return showToast('Email Admin atau NIP / Kata Sandi Guru tidak valid!', 'error');
+            }
+            state.currentUser = { id: found.id, name: found.name, role: 'Guru', username: found.nip, classAssignment: found.classAssignment };
+            state.filterAttClass = found.classAssignment && found.classAssignment !== 'Semua Kelas' ? found.classAssignment : 'Semua';
+            state.filterRecapClass = state.filterAttClass;
+            showToast(`Selamat datang, ${found.name} (${found.classAssignment})`);
+          }
         } else {
-          const found = state.students.find(s => s.nisn === username && (s.password || '123456') === password);
-          if (!found) return showToast('NISN atau Kata Sandi Siswa tidak valid!', 'error');
+          const found = state.students.find(s => String(s.nisn || '').trim() === username && (s.password || '123456') === password);
+          if (!found) {
+            restoreBtn();
+            return showToast('NISN atau Kata Sandi Siswa tidak valid!', 'error');
+          }
           state.currentUser = { id: found.id, name: found.name, role: 'Siswa', username: found.nisn, classId: found.classId };
           showToast(`Selamat datang, ${found.name}!`);
         }
@@ -1051,32 +1141,46 @@
       }
 
       try {
-        if (role === 'Admin') {
-          const cred = await signInWithEmailAndPassword(auth, username, password);
-          startFirestoreSync();
-          state.currentUser = { id: cred.user.uid, name: state.schoolInfo.principal || cred.user.email, role: 'Admin', username: cred.user.email };
-          showToast('Login Admin berhasil!');
-        } else if (role === 'Guru') {
-          const snap = await getDocs(collection(db, 'teachers'));
-          let matched = null;
-          snap.forEach(d => {
-            const data = d.data();
-            if (data.nip === username && (data.password || '123456') === password) matched = { id: d.id, ...data };
-          });
-          if (!matched) return showToast('Akun Guru tidak ditemukan atau password salah!', 'error');
-          startFirestoreSync();
-          state.currentUser = { id: matched.id, name: matched.name, role: 'Guru', username: matched.nip, classAssignment: matched.classAssignment };
-          state.filterAttClass = matched.classAssignment && matched.classAssignment !== 'Semua Kelas' ? matched.classAssignment : 'Semua';
-          state.filterRecapClass = state.filterAttClass;
-          showToast(`Selamat datang, ${matched.name}!`);
+        if (role === 'AdminGuru') {
+          if (username.includes('@')) {
+            // Login sebagai Admin menggunakan Email & Password Firebase Auth
+            const cred = await signInWithEmailAndPassword(auth, username, password);
+            startFirestoreSync();
+            state.currentUser = { id: cred.user.uid, name: state.schoolInfo.principal || cred.user.email, role: 'Admin', username: cred.user.email };
+            showToast('Login Admin berhasil!');
+          } else {
+            // Login sebagai Guru menggunakan NIP & Password dari koleksi teachers
+            const snap = await getDocs(collection(db, 'teachers'));
+            let matched = null;
+            snap.forEach(d => {
+              const data = d.data();
+              if (String(data.nip || '').trim() === username && (data.password || '123456') === password) {
+                matched = { id: d.id, ...data };
+              }
+            });
+            if (!matched) {
+              restoreBtn();
+              return showToast('Akun Guru tidak ditemukan atau password salah!', 'error');
+            }
+            startFirestoreSync();
+            state.currentUser = { id: matched.id, name: matched.name, role: 'Guru', username: matched.nip, classAssignment: matched.classAssignment };
+            state.filterAttClass = matched.classAssignment && matched.classAssignment !== 'Semua Kelas' ? matched.classAssignment : 'Semua';
+            state.filterRecapClass = state.filterAttClass;
+            showToast(`Selamat datang, ${matched.name}!`);
+          }
         } else {
           const snap = await getDocs(collection(db, 'students'));
           let matched = null;
           snap.forEach(d => {
             const data = d.data();
-            if (data.nisn === username && (data.password || '123456') === password) matched = { id: d.id, ...data };
+            if (String(data.nisn || '').trim() === username && (data.password || '123456') === password) {
+              matched = { id: d.id, ...data };
+            }
           });
-          if (!matched) return showToast('Akun Siswa tidak ditemukan atau password salah!', 'error');
+          if (!matched) {
+            restoreBtn();
+            return showToast('Akun Siswa tidak ditemukan atau password salah!', 'error');
+          }
           startFirestoreSync();
           state.currentUser = { id: matched.id, name: matched.name, role: 'Siswa', username: matched.nisn, classId: matched.classId };
           showToast(`Selamat datang, ${matched.name}!`);
@@ -1084,7 +1188,8 @@
         state.activeTab = 'dashboard';
         renderApp();
       } catch (err) {
-        showToast('Gagal masuk: Periksa kembali akun/koneksi Firebase Anda.', 'error');
+        restoreBtn();
+        showToast('Gagal masuk: Periksa kembali Email/NIP/NISN dan kata sandi Anda.', 'error');
       }
     }
 
@@ -1113,70 +1218,70 @@
 
       return `
         <div class="space-y-5">
-          <!-- Breadcrumb ala Dashboard Referensi -->
-          <div class="bg-white px-4 py-2.5 rounded-lg border border-slate-200/80 text-xs text-slate-500 flex items-center justify-between shadow-2xs">
-            <div><span class="text-blue-600 font-medium">Home</span> <span class="mx-1">»</span> <span>Dashboard Utama</span></div>
-            <div class="font-medium text-slate-600">TA ${state.schoolInfo.academicYear || '-'} (${state.schoolInfo.semester || '-'})</div>
+          <!-- Breadcrumb ala Dashboard dengan Aksen Ungu Modern -->
+          <div class="bg-white px-4 py-2.5 rounded-xl border border-purple-100 text-xs text-slate-500 flex items-center justify-between shadow-2xs">
+            <div><span class="text-purple-700 font-semibold">Home</span> <span class="mx-1">»</span> <span>Dashboard Utama</span></div>
+            <div class="font-semibold text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-100">TA ${state.schoolInfo.academicYear || '-'} (${state.schoolInfo.semester || '-'})</div>
           </div>
 
-          <!-- Empat Kartu Statistik Berwarna Solid Minimalis seperti Referensi -->
+          <!-- Empat Kartu Statistik Berwarna Harmonis dengan Tema Ungu Modern -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-lg p-5 text-white shadow-sm flex flex-col justify-between" style="background: #1e6fd9;">
+            <div class="rounded-2xl p-5 text-white shadow-sm flex flex-col justify-between" style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);">
               <div class="flex items-start justify-between">
                 <div>
-                  <div class="text-2xl font-bold leading-tight">${relStudents.length}</div>
-                  <div class="text-xs text-white/90 mt-0.5">Total Murid Aktif</div>
+                  <div class="text-2xl font-extrabold leading-tight">${relStudents.length}</div>
+                  <div class="text-xs text-purple-100 mt-0.5">Total Murid Aktif</div>
                 </div>
                 <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm">👥</div>
               </div>
-              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-white/90 flex items-center gap-1.5">
+              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-purple-100 flex items-center gap-1.5">
                 <span>🏫 ${isGuru ? `Kelas ${assigned}` : `${state.classesList.length} Rombel Kelas`}</span>
               </div>
             </div>
 
-            <div class="rounded-lg p-5 text-white shadow-sm flex flex-col justify-between" style="background: #28a745;">
+            <div class="rounded-2xl p-5 text-white shadow-sm flex flex-col justify-between" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
               <div class="flex items-start justify-between">
                 <div>
-                  <div class="text-2xl font-bold leading-tight">${countStatus('Hadir') + countStatus('Terlambat')}</div>
-                  <div class="text-xs text-white/90 mt-0.5">Hadir Hari Ini</div>
+                  <div class="text-2xl font-extrabold leading-tight">${countStatus('Hadir') + countStatus('Terlambat')}</div>
+                  <div class="text-xs text-emerald-50 mt-0.5">Hadir Hari Ini</div>
                 </div>
                 <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm">✅</div>
               </div>
-              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-white/90 flex items-center gap-1.5">
+              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-emerald-50 flex items-center gap-1.5">
                 <span>📅 Hadir: ${countStatus('Hadir')} • Terlambat: ${countStatus('Terlambat')}</span>
               </div>
             </div>
 
-            <div class="rounded-lg p-5 text-white shadow-sm flex flex-col justify-between" style="background: #fd7e14;">
+            <div class="rounded-2xl p-5 text-white shadow-sm flex flex-col justify-between" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
               <div class="flex items-start justify-between">
                 <div>
-                  <div class="text-2xl font-bold leading-tight">${countStatus('Sakit') + countStatus('Izin')}</div>
-                  <div class="text-xs text-white/90 mt-0.5">Sakit / Izin</div>
+                  <div class="text-2xl font-extrabold leading-tight">${countStatus('Sakit') + countStatus('Izin')}</div>
+                  <div class="text-xs text-amber-50 mt-0.5">Sakit / Izin</div>
                 </div>
                 <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm">📋</div>
               </div>
-              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-white/90 flex items-center gap-1.5">
+              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-amber-50 flex items-center gap-1.5">
                 <span>🩺 Sakit: ${countStatus('Sakit')} • Izin: ${countStatus('Izin')}</span>
               </div>
             </div>
 
-            <div class="rounded-lg p-5 text-white shadow-sm flex flex-col justify-between" style="background: #dc3545;">
+            <div class="rounded-2xl p-5 text-white shadow-sm flex flex-col justify-between" style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);">
               <div class="flex items-start justify-between">
                 <div>
-                  <div class="text-2xl font-bold leading-tight">${countStatus('Alpa')}</div>
-                  <div class="text-xs text-white/90 mt-0.5">Tanpa Keterangan (Alpa)</div>
+                  <div class="text-2xl font-extrabold leading-tight">${countStatus('Alpa')}</div>
+                  <div class="text-xs text-rose-50 mt-0.5">Tanpa Keterangan (Alpa)</div>
                 </div>
                 <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm">⚠️</div>
               </div>
-              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-white/90 flex items-center gap-1.5">
+              <div class="mt-4 pt-2 border-t border-white/20 text-[11px] text-rose-50 flex items-center gap-1.5">
                 <span>📌 Per ${state.todayStr}</span>
               </div>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-lg border border-slate-200/90 shadow-2xs space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 class="font-semibold text-slate-700 text-sm">Ringkasan Rombongan Belajar — ${state.schoolInfo.name || 'SDN Gedongboyountung'}</h3>
+          <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between border-b border-purple-100/80 pb-3">
+              <h3 class="font-bold text-slate-800 text-sm">Ringkasan Rombongan Belajar — ${state.schoolInfo.name || 'SDN Gedongboyountung'}</h3>
               <span class="text-xs text-slate-400">${isGuru ? `Wali Kelas: ${state.currentUser.name}` : (state.schoolInfo.address || 'Kab. Lamongan')}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${rombelCards}</div>
@@ -1219,10 +1324,10 @@
 
       return `
         <div class="space-y-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-purple-100 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" placeholder="Cari nama / NISN..." value="${state.filterStudentSearch}" oninput="window.updateStudentSearch(this.value)" class="p-2 border rounded-xl text-xs w-48" />
-              <select onchange="window.updateStudentClassFilter(this.value)" class="p-2 border rounded-xl text-xs font-bold">
+              <input type="text" placeholder="Cari nama / NISN..." value="${state.filterStudentSearch}" oninput="window.updateStudentSearch(this.value)" class="p-2 border border-purple-200 rounded-xl text-xs w-48 focus:outline-none focus:border-purple-500" />
+              <select onchange="window.updateStudentClassFilter(this.value)" class="p-2 border border-purple-200 rounded-xl text-xs font-bold text-purple-950 bg-purple-50/50">
                 <option value="Semua">Semua Kelas (${state.students.length})</option>
                 ${ALL_CLASS_NAMES.map(c => `<option value="${c}" ${state.filterStudentClass === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
@@ -1231,8 +1336,8 @@
               <button onclick="window.openPromotionModal()" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs flex items-center gap-1">🎓 Kenaikan Kelas</button>
               <button onclick="window.downloadStudentTemplate()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl text-xs cursor-pointer">📄 Unduh Template Siswa</button>
               <button onclick="window.openImportStudentModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs">📥 Impor Template Siswa</button>
-              <button onclick="window.exportStudentsExcel()" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold rounded-xl text-xs cursor-pointer">📊 Ekspor Data</button>
-              <button onclick="window.openAddStudentModal()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs">+ Tambah Murid</button>
+              <button onclick="window.exportStudentsExcel()" class="px-3 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold rounded-xl text-xs cursor-pointer">📊 Ekspor Data</button>
+              <button onclick="window.openAddStudentModal()" class="px-3 py-2 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">+ Tambah Murid</button>
             </div>
           </div>
 
@@ -1315,14 +1420,14 @@
                   </div>
                 </div>
                 <div>
-                  <label class="font-bold block mb-1">Alamat Rumah</label>
-                  <input type="text" id="st-address" placeholder="Desa / Dusun" class="w-full p-2.5 border rounded-xl" />
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="window.closeStudentModal()" class="px-4 py-2 border rounded-xl font-bold cursor-pointer">Batal</button>
-                  <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-xl font-bold cursor-pointer">Simpan</button>
-                </div>
-              </form>
+          <div class="bg-white p-4 rounded-2xl border border-purple-100 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-2">
+              <input type="text" placeholder="Cari nama guru / NIP..." value="${state.filterTeacherSearch}" oninput="window.updateTeacherSearch(this.value)" class="p-2 border border-purple-200 rounded-xl text-xs w-52 focus:outline-none focus:border-purple-500" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="window.downloadTeacherTemplate()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl text-xs cursor-pointer">📄 Unduh Template Guru</button>
+              <button onclick="window.openImportTeacherModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs">📥 Impor Template Guru</button>
+              <button onclick="window.openAddTeacherModal()" class="px-3 py-2 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">+ Tambah Guru</button>
             </div>
           </div>
 
@@ -2300,7 +2405,7 @@
               <h3 class="font-black text-sm">Data Rombongan Belajar (Rombel) & Wali Kelas</h3>
               <p class="text-xs text-slate-500">Pilih langsung Guru Wali Kelas melalui menu dropdown pada masing-masing kartu rombel.</p>
             </div>
-            ${isAdmin ? `<button onclick="document.getElementById('modal-add-class').classList.remove('hidden')" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer">+ Tambah / Atur Rombel</button>` : ''}
+            ${isAdmin ? `<button onclick="document.getElementById('modal-add-class').classList.remove('hidden')" class="px-3 py-2 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">+ Tambah / Atur Rombel</button>` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
 
@@ -2722,8 +2827,8 @@
                 ${ALL_CLASS_NAMES.map(c => `<option value="${c}" ${effClass === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
               <form onsubmit="window.handleQuickScan(event)" class="flex gap-2">
-                <input type="text" id="scan-nisn-input" placeholder="Ketik / Scan NISN..." class="p-2.5 border rounded-xl text-xs font-mono font-bold w-44" />
-                <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs cursor-pointer">Catat Absen</button>
+                <input type="text" id="scan-nisn-input" placeholder="Ketik / Scan NISN..." class="p-2.5 border border-purple-200 rounded-xl text-xs font-mono font-bold w-44 focus:outline-none focus:border-purple-500" />
+                <button type="submit" class="px-4 py-2.5 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">Catat Absen</button>
               </form>
               <button onclick="window.openCameraScannerModal()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer flex items-center gap-1.5">
                 📷 Scan Kamera
@@ -2773,12 +2878,12 @@
           ` : ''}
 
           <!-- PANEL PENGATURAN JAM MASUK, BATAS TELAT & JAM PULANG (AUTO-TELAT & AUTO-ALPA) -->
-          <div class="bg-blue-50/70 p-4 rounded-2xl border border-blue-200 space-y-3">
+          <div class="bg-purple-50/80 p-4 rounded-2xl border border-purple-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-sm">⏰</span>
                 <div>
-                  <h4 class="text-xs font-black text-blue-950">Pengaturan Jam Masuk, Batas Terlambat & Jam Pulang (Otomatis)</h4>
+                  <h4 class="text-xs font-black text-purple-950">Pengaturan Jam Masuk, Batas Terlambat & Jam Pulang (Otomatis)</h4>
                   <p class="text-[11px] text-slate-600">Siswa yang sudah diset <b>Sakit (S)</b>, <b>Izin (I)</b>, atau pada <b>Hari Libur (L)</b> dikecualikan dan tidak diubah menjadi Alpa/Telat.</p>
                 </div>
               </div>
@@ -2788,7 +2893,7 @@
             </div>
 
             <form onsubmit="window.saveAttendanceSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end pt-1 text-xs">
-              <div class="bg-white p-2.5 rounded-xl border border-blue-200">
+              <div class="bg-white p-2.5 rounded-xl border border-purple-200">
                 <label class="text-[10px] font-bold text-slate-500 block mb-1">🟢 Jam Mulai Masuk</label>
                 <input type="time" id="att-set-start" value="${cfg.startTime}" class="w-full font-mono font-bold text-slate-900 focus:outline-none" />
               </div>
@@ -2801,11 +2906,11 @@
                 <input type="time" id="att-set-end" value="${cfg.endTime}" class="w-full font-mono font-bold text-slate-900 focus:outline-none" />
               </div>
               <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center gap-2 h-[54px]">
-                <input type="checkbox" id="att-set-auto-alpa" ${cfg.autoAlpaEnabled ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
+                <input type="checkbox" id="att-set-auto-alpa" ${cfg.autoAlpaEnabled ? 'checked' : ''} class="w-4 h-4 accent-purple-600 rounded cursor-pointer" />
                 <label for="att-set-auto-alpa" class="text-[11px] font-bold text-slate-700 leading-tight cursor-pointer">Auto-Alpa jika lewat Jam Pulang</label>
               </div>
               <div>
-                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs">
+                <button type="submit" class="w-full py-3 text-white font-bold rounded-xl text-xs cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">
                   💾 Simpan Pengaturan Jam
                 </button>
               </div>
@@ -3210,11 +3315,11 @@
           </div>
 
           <!-- PENGATURAN CETAK INTERAKTIF KHUSUS MENU REKAP -->
-          <div class="bg-blue-50/70 border border-blue-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="bg-purple-50/80 border border-purple-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 no-print">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-black text-blue-900">⚙️ Pengaturan Cetak:</span>
+              <span class="text-xs font-black text-purple-900">⚙️ Pengaturan Cetak:</span>
               <label class="text-xs font-bold text-slate-700 ml-2">Jenis Kertas:</label>
-              <select onchange="window.updatePrintSetting('recap', 'paper', this.value)" class="p-1.5 border rounded-xl text-xs font-bold bg-white text-blue-900 cursor-pointer">
+              <select onchange="window.updatePrintSetting('recap', 'paper', this.value)" class="p-1.5 border border-purple-200 rounded-xl text-xs font-bold bg-white text-purple-900 cursor-pointer">
                 <option value="F4" ${currentRecapSet.paper === 'F4' ? 'selected' : ''}>F4 / Folio</option>
                 <option value="A4" ${currentRecapSet.paper === 'A4' ? 'selected' : ''}>A4</option>
                 <option value="Letter" ${currentRecapSet.paper === 'Letter' ? 'selected' : ''}>Letter</option>
@@ -3222,12 +3327,12 @@
               </select>
 
               <label class="text-xs font-bold text-slate-700 ml-2">Orientasi:</label>
-              <select onchange="window.updatePrintSetting('recap', 'orientation', this.value)" class="p-1.5 border rounded-xl text-xs font-bold bg-white text-blue-900 cursor-pointer">
+              <select onchange="window.updatePrintSetting('recap', 'orientation', this.value)" class="p-1.5 border border-purple-200 rounded-xl text-xs font-bold bg-white text-purple-900 cursor-pointer">
                 <option value="landscape" ${currentRecapSet.orientation === 'landscape' ? 'selected' : ''}>Landscape (Mendatar)</option>
                 <option value="portrait" ${currentRecapSet.orientation === 'portrait' ? 'selected' : ''}>Portrait (Tegak)</option>
               </select>
             </div>
-            <button onclick="window.triggerUniversalPrint('Rekap Presensi - SDN Gedongboyountung', 'recap', ${state.filterRecapType === 'Detail Harian'})" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-md flex items-center gap-1.5">
+            <button onclick="window.triggerUniversalPrint('Rekap Presensi - SDN Gedongboyountung', 'recap', ${state.filterRecapType === 'Detail Harian'})" class="px-5 py-2.5 text-white rounded-xl text-xs font-bold cursor-pointer shadow-md flex items-center gap-1.5" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">
               🖨️ Cetak Laporan
             </button>
           </div>
@@ -3459,11 +3564,11 @@
           </div>
 
           <!-- PENGATURAN CETAK KARTU -->
-          <div class="bg-blue-50/70 border border-blue-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="bg-purple-50/80 border border-purple-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 no-print">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-black text-blue-900">⚙️ Pengaturan Cetak:</span>
+              <span class="text-xs font-black text-purple-900">⚙️ Pengaturan Cetak:</span>
               <label class="text-xs font-bold text-slate-700 ml-2">Jenis Kertas:</label>
-              <select onchange="window.updatePrintSetting('cards', 'paper', this.value)" class="p-1.5 border rounded-xl text-xs font-bold bg-white text-blue-900 cursor-pointer">
+              <select onchange="window.updatePrintSetting('cards', 'paper', this.value)" class="p-1.5 border border-purple-200 rounded-xl text-xs font-bold bg-white text-purple-900 cursor-pointer">
                 <option value="A4" ${currentCardSet.paper === 'A4' ? 'selected' : ''}>A4</option>
                 <option value="F4" ${currentCardSet.paper === 'F4' ? 'selected' : ''}>F4 / Folio</option>
                 <option value="Letter" ${currentCardSet.paper === 'Letter' ? 'selected' : ''}>Letter</option>
@@ -3471,12 +3576,12 @@
               </select>
 
               <label class="text-xs font-bold text-slate-700 ml-2">Orientasi:</label>
-              <select onchange="window.updatePrintSetting('cards', 'orientation', this.value)" class="p-1.5 border rounded-xl text-xs font-bold bg-white text-blue-900 cursor-pointer">
+              <select onchange="window.updatePrintSetting('cards', 'orientation', this.value)" class="p-1.5 border border-purple-200 rounded-xl text-xs font-bold bg-white text-purple-900 cursor-pointer">
                 <option value="portrait" ${currentCardSet.orientation === 'portrait' ? 'selected' : ''}>Portrait (Tegak)</option>
                 <option value="landscape" ${currentCardSet.orientation === 'landscape' ? 'selected' : ''}>Landscape (Mendatar)</option>
               </select>
             </div>
-            <button onclick="window.triggerUniversalPrint('Kartu Pelajar QR - SDN Gedongboyountung', 'cards', false)" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-md flex items-center gap-1.5">
+            <button onclick="window.triggerUniversalPrint('Kartu Pelajar QR - SDN Gedongboyountung', 'cards', false)" class="px-5 py-2.5 text-white rounded-xl text-xs font-bold cursor-pointer shadow-md flex items-center gap-1.5" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">
               🖨️ Cetak Kartu (${list.length})
             </button>
           </div>
@@ -4062,7 +4167,7 @@
                   🗑️ Hapus Terpilih (${state.selectedJournalIds.length})
                 </button>
               ` : ''}
-              <button onclick="window.openAddJournalModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">+ Catat Jurnal</button>
+              <button onclick="window.openAddJournalModal()" class="px-4 py-2 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">+ Catat Jurnal</button>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${items}</div>
@@ -4583,7 +4688,7 @@
                 </select>
               </div>
             </div>
-            <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl cursor-pointer shadow-md">Simpan Identitas & Logo Sekolah</button>
+            <button type="submit" class="px-6 py-3 text-white font-bold rounded-xl cursor-pointer shadow-md" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">Simpan Identitas & Logo Sekolah</button>
           </form>
         </div>
       `;
@@ -4672,47 +4777,47 @@
 
       root.innerHTML = `
         <div class="min-h-screen flex flex-col md:flex-row">
-          <aside class="desktop-sidebar fixed top-0 left-0 h-screen w-64 text-slate-300 flex-col justify-between z-40 shadow-lg" style="background-color: #2b303b;">
+          <aside class="desktop-sidebar fixed top-0 left-0 h-screen w-64 text-purple-100 flex-col justify-between z-40 shadow-xl" style="background: linear-gradient(180deg, #2e1065 0%, #3b0764 100%);">
             <div>
-              <div class="h-14 px-4 flex items-center gap-3 border-b border-white/10" style="background-color: #232730;">
+              <div class="h-14 px-4 flex items-center gap-3 border-b border-white/10" style="background-color: rgba(20, 5, 45, 0.45);">
                 <div class="shrink-0">${renderSchoolLogoHtml("w-8 h-8", "text-[10px]")}</div>
                 <div class="overflow-hidden">
                   <div class="font-bold text-white text-xs truncate tracking-wide">${state.schoolInfo.name || 'SDN Gedongboyountung'}</div>
-                  <div class="text-[10px] text-sky-400 font-medium">${IS_PREVIEW ? 'Mode Preview' : 'Sistem Administrasi'}</div>
+                  <div class="text-[10px] text-purple-300 font-medium">${IS_PREVIEW ? 'Mode Preview' : 'Sistem Administrasi'}</div>
                 </div>
               </div>
-              <div class="px-4 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div class="px-4 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-purple-300/80">
                 MENU UTAMA
               </div>
               <nav class="p-2.5 space-y-1 text-xs overflow-y-auto max-h-[calc(100vh-175px)]">
                 ${menus.map(m => `
-                  <button onclick="window.switchTab('${m.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium transition-all cursor-pointer ${state.activeTab === m.id ? 'bg-[#1e6fd9] text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">
+                  <button onclick="window.switchTab('${m.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold transition-all cursor-pointer ${state.activeTab === m.id ? 'text-white shadow-md' : 'text-purple-200 hover:bg-white/10 hover:text-white'}" style="${state.activeTab === m.id ? 'background: linear-gradient(90deg, #8b5cf6 0%, #6d28d9 100%);' : ''}">
                     <span class="text-sm">${m.icon}</span><span>${m.label}</span>
                   </button>
                 `).join('')}
               </nav>
             </div>
-            <div class="p-3.5 border-t border-white/10 text-xs space-y-2" style="background-color: #232730;">
-              <div class="font-semibold text-white truncate">${state.currentUser.name}</div>
-              <div class="text-[10px] text-sky-400 font-medium uppercase">${state.currentUser.role}</div>
-              <button onclick="window.handleLogout()" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold cursor-pointer transition-all">Keluar</button>
+            <div class="p-3.5 border-t border-white/10 text-xs space-y-2" style="background-color: rgba(20, 5, 45, 0.45);">
+              <div class="font-bold text-white truncate">${state.currentUser.name}</div>
+              <div class="text-[10px] text-purple-300 font-semibold uppercase">${state.currentUser.role}</div>
+              <button onclick="window.handleLogout()" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold cursor-pointer transition-all shadow-xs">Keluar</button>
             </div>
           </aside>
 
           <div class="main-content-area flex-1 flex flex-col min-h-screen pb-20 md:pb-6">
-            <header class="sticky top-0 z-30 h-14 glass-card px-5 flex items-center justify-between no-print shadow-xs">
-              <div class="font-semibold text-white text-sm sm:text-base tracking-wide flex items-center gap-2">
+            <header class="sticky top-0 z-30 h-14 glass-card px-5 flex items-center justify-between no-print shadow-sm">
+              <div class="font-bold text-white text-sm sm:text-base tracking-wide flex items-center gap-2">
                 <span>☰</span>
                 <span>${menus.find(m => m.id === state.activeTab)?.label || 'Dashboard'}</span>
               </div>
               <div class="flex items-center gap-2 text-xs">
-                <button type="button" onclick="window.triggerInstallPwa()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full font-semibold flex items-center gap-1 cursor-pointer shadow-2xs">
+                <button type="button" onclick="window.triggerInstallPwa()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full font-bold flex items-center gap-1 cursor-pointer shadow-2xs">
                   <span>📲</span>
                   <span class="hidden sm:inline">Install Aplikasi</span>
                   <span class="sm:hidden">Install</span>
                 </button>
-                <span class="px-3 py-1 bg-white/15 rounded-full font-medium text-white">${state.todayStr}</span>
-                <button onclick="window.handleLogout()" class="md:hidden px-3 py-1 bg-rose-500 text-white rounded-full font-semibold">Keluar</button>
+                <span class="px-3 py-1 bg-white/15 rounded-full font-semibold text-white">${state.todayStr}</span>
+                <button onclick="window.handleLogout()" class="md:hidden px-3 py-1 bg-rose-500 text-white rounded-full font-bold">Keluar</button>
               </div>
             </header>
             <main class="p-4 md:p-6 max-w-7xl w-full mx-auto flex-1">
@@ -4720,9 +4825,9 @@
             </main>
           </div>
 
-          <nav class="mobile-bottom-nav fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-2xl p-2 justify-around items-center z-50 border-t border-slate-200 overflow-x-auto">
+          <nav class="mobile-bottom-nav fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-2xl p-2 justify-around items-center z-50 border-t border-purple-100 overflow-x-auto">
             ${menus.map(m => `
-              <button onclick="window.switchTab('${m.id}')" class="flex flex-col items-center py-1 px-2 rounded-xl text-[10px] font-bold shrink-0 ${state.activeTab === m.id ? 'bg-blue-600 text-white' : 'text-slate-600'}">
+              <button onclick="window.switchTab('${m.id}')" class="flex flex-col items-center py-1 px-2 rounded-xl text-[10px] font-bold shrink-0 ${state.activeTab === m.id ? 'text-white shadow-xs' : 'text-slate-600'}" style="${state.activeTab === m.id ? 'background: linear-gradient(90deg, #7c3aed, #5b21b6);' : ''}">
                 <span class="text-base">${m.icon}</span>
                 <span class="truncate max-w-[56px]">${m.label}</span>
               </button>
