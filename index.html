@@ -175,7 +175,7 @@
 
   <script type="module">
     const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwukd1IjMhjaO4cI_nlKHkSq8ym391sg62hZTvFkcwOn9EhLu0Ly78QOO160v58SeBJSA/exec";
-    const IS_PREVIEW = false;
+    const IS_PREVIEW = true;
 
     const firebaseConfig = {
  apiKey: "AIzaSyBh3rDToKKyTAFLh02RU3R4sQE96R-IngU",
@@ -3606,6 +3606,7 @@
     let lastScannedTime = 0;
     let isScanProcessingLock = false;
     let scanFrameCount = 0;
+    let scanStatusResetTimer = null;
 
     window.updateScannerDiagnostics = ({ camState, scanState, rawResult, errorMsg }) => {
       const camEl = document.getElementById('diag-cam-status');
@@ -3633,13 +3634,17 @@
       if (!rawStr) return;
 
       const now = Date.now();
-      // Cegah pemrosesan & bunyi berulang selama jeda 1.8 detik atau jika QR yang sama masih tertangkap kamera (< 4.5 detik)
+      // Cegah pemrosesan & bunyi berulang selama jeda 1.5 detik atau jika QR yang sama masih tertangkap kamera (< 3 detik)
       if (isScanProcessingLock) return;
-      if (rawStr === lastScannedCode && now - lastScannedTime < 4500) return;
+      if (rawStr === lastScannedCode && now - lastScannedTime < 3000) return;
 
       isScanProcessingLock = true;
       lastScannedCode = rawStr;
       lastScannedTime = now;
+      if (scanStatusResetTimer) {
+        clearTimeout(scanStatusResetTimer);
+        scanStatusResetTimer = null;
+      }
 
       try {
         window.updateScannerDiagnostics({
@@ -3688,9 +3693,15 @@
           modal.classList.remove('hidden');
         }
 
+        // Pastikan stream video kamera tetap aktif & tidak pause setelah renderApp() dipanggil
+        const activeVideo = document.querySelector('#qr-reader-box video');
+        if (activeVideo && activeVideo.paused) {
+          activeVideo.play().catch(() => {});
+        }
+
         window.updateScannerDiagnostics({
           camState: '🟢 Kamera Aktif',
-          scanState: `✅ Tercatat: ${matchedStudent.name} (${matchedStudent.classId}) — Siap QR berikutnya`,
+          scanState: `✅ Tercatat: ${matchedStudent.name} (${matchedStudent.classId})`,
           rawResult: `${rawStr} → NISN: ${matchedStudent.nisn}`,
           errorMsg: ''
         });
@@ -3698,12 +3709,34 @@
         const updatedResEl = document.getElementById('qr-scan-result');
         if (updatedResEl) {
           updatedResEl.className = "text-xs font-bold text-emerald-800 bg-emerald-100 p-2.5 rounded-xl border border-emerald-300";
-          updatedResEl.textContent = `✅ BERHASIL: ${matchedStudent.name} (${matchedStudent.classId}) — NISN ${matchedStudent.nisn} tercatat! Silakan arahkan kartu berikutnya.`;
+          updatedResEl.textContent = `✅ BERHASIL: ${matchedStudent.name} (${matchedStudent.classId}) — NISN ${matchedStudent.nisn} tercatat!`;
         }
       } finally {
+        // Buka kunci pemindai setelah 1.4 detik agar siap menerima kartu siswa berikutnya
         setTimeout(() => {
           isScanProcessingLock = false;
-        }, 1800);
+        }, 1400);
+
+        // Reset banner & diagnostik ke mode siap scan berikutnya setelah 2.2 detik agar tidak stuck pada data siswa sebelumnya
+        scanStatusResetTimer = setTimeout(() => {
+          if (!state.isCameraScanning) return;
+          lastScannedCode = '';
+          const activeVideo = document.querySelector('#qr-reader-box video');
+          if (activeVideo && activeVideo.paused) {
+            activeVideo.play().catch(() => {});
+          }
+          window.updateScannerDiagnostics({
+            camState: '🟢 Kamera Aktif (Siap Scan Berikutnya)',
+            scanState: '🔄 Kamera siap — Arahkan kartu QR siswa berikutnya...',
+            rawResult: '-',
+            errorMsg: ''
+          });
+          const readyResEl = document.getElementById('qr-scan-result');
+          if (readyResEl) {
+            readyResEl.className = "text-xs font-bold text-purple-800 bg-purple-50 p-2.5 rounded-xl border border-purple-200";
+            readyResEl.textContent = "📷 Kamera siap — Silakan arahkan kartu QR siswa berikutnya...";
+          }
+        }, 2200);
       }
     };
 
