@@ -171,6 +171,51 @@
       </div>
     </div>
     <div id="root-view"></div>
+
+    <!-- MODAL PEMINDAI KAMERA QR PELAJAR DIISOLASI DI LUAR #root-view AGAR TIDAK IKUT TERHAPUS SAAT renderApp() -->
+    <div id="modal-camera-scanner" class="hidden fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4 no-print">
+      <div class="bg-white max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-3.5 text-center max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+        <div class="flex justify-between items-center">
+          <h3 class="font-black text-base text-slate-900">📷 Pemindai Kamera QR Pelajar</h3>
+          <button onclick="window.stopCameraScanner()" class="px-3 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-xl text-xs font-bold cursor-pointer">Tutup</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="camera-device-select" onchange="window.startCameraWithConfig(this.value)" class="hidden flex-1 p-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50 text-slate-800"></select>
+          <button type="button" onclick="window.startCameraWithConfig()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer">🔄 Muat Ulang Kamera</button>
+        </div>
+
+        <div id="qr-reader-box" class="w-full min-h-[220px] bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center text-white text-xs"></div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left space-y-1 text-[11px]">
+          <div class="font-black text-slate-700 uppercase tracking-wider text-[10px]">📊 Diagnostik Scanner Real-Time</div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Status Kamera:</span><span id="diag-cam-status" class="font-bold text-emerald-700">Menyiapkan...</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Status Scanner:</span><span id="diag-scan-status" class="font-bold text-blue-700">Menunggu kamera...</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Hasil QR Terbaca:</span><span id="diag-raw-result" class="font-mono font-bold text-slate-900">-</span></div>
+          <div id="diag-error-msg" class="hidden text-rose-600 font-bold pt-1 border-t border-rose-200"></div>
+        </div>
+
+        <div id="qr-scan-result" class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+          Arahkan Kartu QR Pelajar ke kamera...
+        </div>
+
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-2xl space-y-2 text-left">
+          <label class="text-[11px] font-bold text-blue-900 block">📸 Kamera HP / Ambil Foto Kartu QR (Alternatif Anti-Gagal):</label>
+          <input type="file" accept="image/*" capture="environment" onchange="window.handleQrImageFileScan(event)" class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+        </div>
+
+        <div class="pt-2 border-t text-left space-y-2">
+          <label class="text-[11px] font-bold text-slate-600 block">Atau Pilih / Ketik NISN Siswa Secara Langsung:</label>
+          <div class="flex gap-2">
+            <select id="modal-manual-student-select" onchange="if(this.value) { document.getElementById('modal-manual-nisn').value = this.value; }" class="w-1/2 p-2 border rounded-xl text-xs font-bold bg-slate-50">
+              <option value="">-- Pilih Siswa --</option>
+            </select>
+            <input type="text" id="modal-manual-nisn" placeholder="NISN..." class="w-1/2 p-2 border rounded-xl text-xs font-mono font-bold" />
+          </div>
+          <button onclick="window.recordAttendance(document.getElementById('modal-manual-nisn').value, 'Hadir', 'Scan Manual')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold cursor-pointer shadow-xs">✅ Catat Hadir Sekarang</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -3693,10 +3738,18 @@
           modal.classList.remove('hidden');
         }
 
-        // Pastikan stream video kamera tetap aktif & tidak pause setelah renderApp() dipanggil
+        // Pastikan stream video kamera tetap aktif & tidak pause setelah data tersimpan
         const activeVideo = document.querySelector('#qr-reader-box video');
         if (activeVideo && activeVideo.paused) {
           activeVideo.play().catch(() => {});
+        }
+        if (html5QrScanner && typeof html5QrScanner.getState === 'function') {
+          try {
+            // Jika state html5QrScanner ter-pause (state 3), resume kembali tanpa restart kamera
+            if (html5QrScanner.getState() === 3 && typeof html5QrScanner.resume === 'function') {
+              html5QrScanner.resume();
+            }
+          } catch {}
         }
 
         window.updateScannerDiagnostics({
@@ -4006,481 +4059,11 @@
       lastScannedCode = '';
       lastScannedTime = 0;
 
-      try {
-        if (window.parent && window.parent !== window) {
-          const iframes = window.parent.document.getElementsByTagName('iframe');
-          for (let f of iframes) {
-            if (!f.getAttribute('allow')?.includes('camera')) {
-              const cur = f.getAttribute('allow') || '';
-              f.setAttribute('allow', cur + '; camera; microphone');
-            }
-          }
-        }
-      } catch {}
-
-      setTimeout(() => {
-        window.startCameraWithConfig();
-      }, 250);
-    };
-
-    // Helper Format Tanggal Jurnal (Hari-Bulan-Tahun) & Ekstraksi Jam Real-Time
-    function formatJournalDateDMY(dateStr, createdAtVal, idStr) {
-      if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr).trim())) {
-        const [y, m, d] = String(dateStr).trim().split('-');
-        return `${d}-${m}-${y}`;
-      }
-      const ts = createdAtVal || (idStr && /^JRN_(\d{10,15})/.test(String(idStr)) ? Number(String(idStr).match(/^JRN_(\d{10,15})/)[1]) : null);
-      if (ts && !isNaN(ts)) {
-        const dt = new Date(ts);
-        const d = String(dt.getDate()).padStart(2, '0');
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const y = dt.getFullYear();
-        return `${d}-${m}-${y}`;
-      }
-      return dateStr || '-';
-    }
-
-    function formatJournalTimeReal(timeStr, createdAtVal, idStr) {
-      if (timeStr && String(timeStr).trim() !== '') {
-        return String(timeStr).trim();
-      }
-      const ts = createdAtVal || (idStr && /^JRN_(\d{10,15})/.test(String(idStr)) ? Number(String(idStr).match(/^JRN_(\d{10,15})/)[1]) : null);
-      if (ts && !isNaN(ts)) {
-        const dt = new Date(ts);
-        const hh = String(dt.getHours()).padStart(2, '0');
-        const mm = String(dt.getMinutes()).padStart(2, '0');
-        return `${hh}:${mm}`;
-      }
-      return '';
-    }
-
-    function resolveJournalDriveThumbUrl(url, pathId) {
-      if (!url) return '';
-      const strUrl = String(url);
-      let driveId = pathId && !String(pathId).startsWith('mock_') ? String(pathId) : '';
-      if (!driveId) {
-        const matchD = strUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || strUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-        if (matchD && matchD[1]) driveId = matchD[1];
-      }
-      if (driveId && (strUrl.includes('drive.google.com') || strUrl.includes('googleusercontent.com'))) {
-        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`;
-      }
-      return strUrl;
-    }
-
-    function renderJournalView() {
-      const isSiswa = state.currentUser.role === 'Siswa';
-      const filterClass = state.filterJournalClass;
-      const filterDate = state.filterJournalDate || '';
-
-      const list = state.journals.filter(j => {
-        const mStudent = isSiswa ? j.studentId === state.currentUser.id : true;
-        const mClass = filterClass === 'Semua' ? true : j.classId === filterClass;
-        const mDate = !filterDate ? true : j.date === filterDate;
-        return mStudent && mClass && mDate;
-      });
-
-      const visibleIds = list.map(j => String(j.firestoreDocId || j.id));
-      const selectedVisibleCount = visibleIds.filter(id => state.selectedJournalIds.includes(id)).length;
-      const isAllVisibleSelected = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
-
-      const categoryColors = {
-        'Bangun Pagi': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Beribadah': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'Berolahraga': 'bg-sky-50 text-sky-700 border-sky-200',
-        'Makan Sehat dan Bergizi': 'bg-teal-50 text-teal-700 border-teal-200',
-        'Gemar Belajar': 'bg-blue-50 text-blue-700 border-blue-200',
-        'Bermasyarakat': 'bg-purple-50 text-purple-700 border-purple-200',
-        'Tidur Cepat': 'bg-indigo-50 text-indigo-700 border-indigo-200'
-      };
-
-      const items = list.length === 0
-        ? `<div class="col-span-full bg-white p-8 rounded-3xl border text-center text-xs text-slate-400 font-bold">Belum ada catatan jurnal karakter sesuai filter${filterDate ? ` pada tanggal ${formatJournalDateDMY(filterDate)}` : ''}.</div>`
-        : list.map(j => {
-            const docKey = String(j.firestoreDocId || j.id);
-            const isSelected = state.selectedJournalIds.includes(docKey);
-            const formattedDateDMY = formatJournalDateDMY(j.date, j.createdAt, j.id);
-            const formattedTime = formatJournalTimeReal(j.time, j.createdAt, j.id);
-            const catBadgeStyle = categoryColors[j.category] || 'bg-blue-50 text-blue-700 border-blue-200';
-            const studentInitials = String(j.studentName || 'S').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
-
-            let attachmentBadgeHtml = '';
-            if (j.attachmentUrl) {
-              const isPdf = j.attachmentType === 'application/pdf' || (j.attachmentName && j.attachmentName.toLowerCase().endsWith('.pdf'));
-              if (isPdf) {
-                attachmentBadgeHtml = `
-                  <div class="pt-1">
-                    <a href="${j.attachmentUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-[11px] font-bold border border-rose-200 transition-all cursor-pointer shadow-2xs">
-                      <span>📄</span>
-                      <span class="truncate max-w-[180px]">${j.attachmentName || 'Dokumen Bukti PDF'}</span>
-                      <span class="text-[10px] underline ml-1">Buka</span>
-                    </a>
-                  </div>
-                `;
-              } else {
-                const thumbSrc = resolveJournalDriveThumbUrl(j.attachmentUrl, j.attachmentPath);
-                attachmentBadgeHtml = `
-                  <div class="space-y-1.5 pt-1">
-                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">📎 Lampiran Bukti Kegiatan</span>
-                    <a href="${j.attachmentUrl}" target="_blank" rel="noopener noreferrer" class="group relative block w-full h-36 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-2xs hover:border-blue-400 transition-all">
-                      <img
-                        src="${thumbSrc}"
-                        alt="Bukti Kegiatan"
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-                      />
-                      <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50/70 text-blue-700 p-3 text-center">
-                        <span class="text-2xl mb-1">🖼️</span>
-                        <span class="text-[11px] font-bold">Lihat Foto Bukti Kegiatan</span>
-                        <span class="text-[9px] text-slate-500 mt-0.5">Klik untuk membuka ukuran penuh</span>
-                      </div>
-                      <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-xs text-white text-[10px] font-semibold opacity-90 group-hover:bg-blue-600 transition-all">
-                        🔍 Lihat Bukti
-                      </div>
-                    </a>
-                  </div>
-                `;
-              }
-            }
-
-            return `
-              <div class="bg-white rounded-2xl border ${isSelected ? 'border-rose-400 ring-2 ring-rose-100 bg-rose-50/10' : 'border-slate-200/90 hover:border-blue-300'} p-5 shadow-2xs hover:shadow-md flex flex-col justify-between transition-all gap-4">
-                <div class="space-y-3">
-                  <!-- Baris Atas: Checkbox + Kategori & Tanggal (DD-MM-YYYY) + Jam Pengiriman -->
-                  <div class="flex flex-wrap justify-between items-center gap-2">
-                    <label class="flex items-center gap-2 cursor-pointer select-none">
-                      <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="window.toggleSelectJournal('${docKey}', this.checked)" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" />
-                      <span class="px-2.5 py-1 border rounded-full text-[11px] font-bold ${catBadgeStyle}">${j.category}</span>
-                    </label>
-                    <div class="flex items-center gap-1.5 text-[10px] font-semibold text-slate-600 bg-slate-100/90 px-2.5 py-1 rounded-lg border border-slate-200/80" title="Waktu Pengiriman Jurnal">
-                      <span>📅 ${formattedDateDMY}</span>
-                      ${formattedTime ? `<span class="text-slate-300">•</span><span class="text-blue-700 font-bold">⏰ ${formattedTime} WIB</span>` : ''}
-                    </div>
-                  </div>
-
-                  <!-- Judul & Deskripsi Jurnal -->
-                  <div class="space-y-1">
-                    <h4 class="font-bold text-sm text-slate-900 leading-snug">${j.title}</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${j.description}</p>
-                  </div>
-
-                  ${attachmentBadgeHtml}
-                </div>
-
-                <!-- Footer Kartu: Info Siswa & Tombol Hapus -->
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">
-                      ${studentInitials}
-                    </div>
-                    <div class="min-w-0">
-                      <div class="font-bold text-xs text-slate-900 truncate">${j.studentName}</div>
-                      <div class="text-[10px] font-semibold text-blue-600">${j.classId}</div>
-                    </div>
-                  </div>
-                  <button type="button" onclick="window.deleteJournal('${docKey}')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 rounded-xl font-bold text-[11px] transition-all cursor-pointer flex items-center gap-1 shrink-0 shadow-2xs">
-                    🗑️ Hapus
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      return `
-        <div class="space-y-4 pb-24 md:pb-6">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-black text-sm mr-2">Jurnal 7 Kebiasaan Anak Indonesia Hebat</h3>
-              ${!isSiswa ? `
-                <select onchange="window.updateJournalClassFilter(this.value)" class="p-2 border rounded-xl text-xs font-bold bg-slate-50">
-                  <option value="Semua" ${filterClass === 'Semua' ? 'selected' : ''}>Semua Kelas (${state.journals.length})</option>
-                  ${ALL_CLASS_NAMES.map(c => `<option value="${c}" ${filterClass === c ? 'selected' : ''}>${c}</option>`).join('')}
-                </select>
-              ` : ''}
-
-              <!-- Filter Per Tanggal Jurnal -->
-              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                <span class="text-[11px] font-bold text-slate-600 pl-2">📅 Tanggal:</span>
-                <input type="date" value="${filterDate}" onchange="window.updateJournalDateFilter(this.value)" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 cursor-pointer" />
-                <button type="button" onclick="window.setJournalFilterToday()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${filterDate === state.todayStr ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'}">Hari Ini</button>
-                ${filterDate ? `<button type="button" onclick="window.updateJournalDateFilter('')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold cursor-pointer">Semua Tanggal</button>` : ''}
-              </div>
-              <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg text-[11px] font-bold border border-blue-200">${list.length} Jurnal</span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              ${list.length > 0 ? `
-                <label class="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer select-none border border-slate-200">
-                  <input type="checkbox" ${isAllVisibleSelected ? 'checked' : ''} onchange="window.toggleSelectAllJournals(this.checked)" class="w-4 h-4 accent-rose-600 rounded cursor-pointer" />
-                  <span>Pilih Semua (${list.length})</span>
-                </label>
-              ` : ''}
-              ${state.selectedJournalIds.length > 0 ? `
-                <button type="button" onclick="window.openBulkDeleteJournalModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs flex items-center gap-1.5">
-                  🗑️ Hapus Terpilih (${state.selectedJournalIds.length})
-                </button>
-              ` : ''}
-              <button onclick="window.openAddJournalModal()" class="px-4 py-2 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs" style="background: linear-gradient(90deg, #7c3aed, #5b21b6);">+ Catat Jurnal</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${items}</div>
-
-          <div id="modal-delete-journal" class="${(state.pendingDeleteJournalId || (state.pendingBulkDeleteJournalIds && state.pendingBulkDeleteJournalIds.length > 0)) ? 'flex' : 'hidden'} fixed inset-0 bg-black/60 z-[99999] items-center justify-center p-4">
-            <div class="bg-white max-w-sm w-full rounded-3xl p-6 space-y-4 text-center shadow-2xl border border-slate-200">
-              <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">🗑️</div>
-              <div class="space-y-1">
-                <h3 class="font-black text-base text-slate-900">
-                  ${state.pendingBulkDeleteJournalIds && state.pendingBulkDeleteJournalIds.length > 0
-                    ? `Hapus ${state.pendingBulkDeleteJournalIds.length} Jurnal Sekaligus?`
-                    : 'Hapus Jurnal Ini?'}
-                </h3>
-                <p class="text-xs text-slate-500">
-                  ${state.pendingBulkDeleteJournalIds && state.pendingBulkDeleteJournalIds.length > 0
-                    ? `Sebanyak ${state.pendingBulkDeleteJournalIds.length} catatan jurnal yang dipilih akan dihapus secara permanen.`
-                    : 'Data isian jurnal akan dihapus dari tampilan aplikasi.'}
-                </p>
-              </div>
-              <div class="flex gap-2 justify-center pt-2">
-                <button type="button" onclick="window.cancelDeleteJournal()" class="flex-1 py-2.5 border border-slate-300 hover:bg-slate-100 rounded-xl font-bold text-xs text-slate-700 cursor-pointer">Batal</button>
-                <button type="button" id="btn-confirm-delete-journal" onclick="window.confirmDeleteJournalNow()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs cursor-pointer shadow-md">Ya, Hapus</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- MODAL TAMBAH JURNAL DENGAN STRUKTUR FLEXBOX 3 BAGIAN YANG KOKOH & AMAN DI MOBILE -->
-          <div id="modal-add-journal" class="hidden fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-2 sm:p-4">
-            <div class="bg-white max-w-lg w-full rounded-3xl shadow-2xl border border-slate-200 flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden mb-16 sm:mb-0">
-              
-              <!-- 1. HEADER MODAL (STICKY / FIXED FLEX-SHRINK 0) -->
-              <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-white shrink-0">
-                <h3 class="font-black text-base text-slate-900">Tambah Jurnal Karakter & Bukti</h3>
-                <button type="button" onclick="document.getElementById('modal-add-journal').classList.add('hidden')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold cursor-pointer">Batal</button>
-              </div>
-
-              <!-- 2. BODY MODAL (SCROLLABLE AREA) -->
-              <div class="p-5 overflow-y-auto flex-1 min-h-0 space-y-4">
-                <form id="form-add-journal" onsubmit="window.saveJournal(event)" class="space-y-4 text-xs">
-                  ${!isSiswa ? `
-                    <div>
-                      <label class="font-bold block mb-1 text-slate-700">Pilih Murid *</label>
-                      <select id="jr-student" class="w-full p-2.5 border rounded-xl font-bold bg-slate-50 text-slate-900">
-                        ${state.students.map(s => `<option value="${s.id}">${s.name} (${s.classId})</option>`).join('')}
-                      </select>
-                    </div>
-                  ` : ''}
-                  <div>
-                    <label class="font-bold block mb-1 text-slate-700">Kategori 7 Kebiasaan *</label>
-                    <select id="jr-category" class="w-full p-2.5 border rounded-xl font-bold bg-slate-50 text-slate-900">
-                      ${ACTIVITY_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-                    </select>
-                  </div>
-                  <div>
-                    <label class="font-bold block mb-1 text-slate-700">Judul Kegiatan *</label>
-                    <input type="text" id="jr-title" required placeholder="Contoh: Salat Subuh Berjamaah di Masjid" class="w-full p-2.5 border rounded-xl text-slate-900" />
-                  </div>
-                  <div>
-                    <label class="font-bold block mb-1 text-slate-700">Deskripsi Kegiatan *</label>
-                    <textarea id="jr-desc" rows="3" required placeholder="Ceritakan detail kegiatan positif anak..." class="w-full p-2.5 border rounded-xl text-slate-900"></textarea>
-                  </div>
-
-                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <div>
-                      <label class="font-black text-slate-800 block">Lampiran Bukti Kegiatan (Opsional)</label>
-                      <span class="text-[11px] text-slate-500">Unggah foto (JPG, PNG, WEBP) atau PDF (Maks. 5 MB).</span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                      <label class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs cursor-pointer shadow-2xs inline-flex items-center gap-1.5">
-                        📁 Pilih File / Ambil Foto
-                        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" onchange="window.handleJournalFileSelected(event)" class="hidden" />
-                      </label>
-                      <span id="journal-file-name-label" class="text-slate-500 italic text-[11px] truncate max-w-[180px]">Belum ada file dipilih</span>
-                    </div>
-
-                    <!-- AREA PRATINJAU DENGAN TINGGI MAKSIMAL YANG TERKONTROL -->
-                    <div id="journal-attachment-preview" class="hidden pt-1"></div>
-                  </div>
-                </form>
-              </div>
-
-              <!-- 3. FOOTER MODAL (STICKY / FIXED FLEX-SHRINK 0 — SELALU TERLIHAT DI ATAS BOTTOM NAVIGATION) -->
-              <div class="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0 flex justify-end gap-2">
-                <button type="button" onclick="document.getElementById('modal-add-journal').classList.add('hidden')" class="px-4 py-2.5 border rounded-xl font-bold cursor-pointer bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">Batal</button>
-                <button type="submit" form="form-add-journal" id="btn-save-journal" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold cursor-pointer shadow-md text-xs">Simpan Jurnal & Lampiran</button>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    window.updateJournalClassFilter = (v) => { state.filterJournalClass = v; renderApp(); };
-    window.updateJournalDateFilter = (v) => {
-      state.todayStr = getLocalTodayStr();
-      state.filterJournalDate = v || '';
-      renderApp();
-    };
-    window.setJournalFilterToday = () => {
-      state.todayStr = getLocalTodayStr();
-      state.filterJournalDate = state.todayStr;
-      renderApp();
-    };
-
-    window.toggleSelectJournal = (id, checked) => {
-      const target = String(id);
-      if (checked) {
-        if (!state.selectedJournalIds.includes(target)) state.selectedJournalIds.push(target);
-      } else {
-        state.selectedJournalIds = state.selectedJournalIds.filter(item => item !== target);
-      }
-      renderApp();
-    };
-
-    window.toggleSelectAllJournals = (checked) => {
-      const isSiswa = state.currentUser.role === 'Siswa';
-      const filterClass = state.filterJournalClass;
-      const filterDate = state.filterJournalDate || '';
-      const visibleList = state.journals.filter(j => {
-        const mStudent = isSiswa ? j.studentId === state.currentUser.id : true;
-        const mClass = filterClass === 'Semua' ? true : j.classId === filterClass;
-        const mDate = !filterDate ? true : j.date === filterDate;
-        return mStudent && mClass && mDate;
-      });
-      const visibleIds = visibleList.map(j => String(j.firestoreDocId || j.id));
-
-      if (checked) {
-        const merged = new Set([...state.selectedJournalIds, ...visibleIds]);
-        state.selectedJournalIds = Array.from(merged);
-      } else {
-        const visibleSet = new Set(visibleIds);
-        state.selectedJournalIds = state.selectedJournalIds.filter(id => !visibleSet.has(id));
-      }
-      renderApp();
-    };
-
-    window.openBulkDeleteJournalModal = () => {
-      if (!state.selectedJournalIds || state.selectedJournalIds.length === 0) return;
-      state.pendingDeleteJournalId = null;
-      state.pendingBulkDeleteJournalIds = [...state.selectedJournalIds];
-      renderApp();
-    };
-
-    window.openAddJournalModal = () => {
-      state.tempAttachment = null;
-      document.getElementById('modal-add-journal').classList.remove('hidden');
-      const nameLbl = document.getElementById('journal-file-name-label');
-      if (nameLbl) nameLbl.textContent = 'Belum ada file dipilih';
-      const prevBox = document.getElementById('journal-attachment-preview');
-      if (prevBox) {
-        prevBox.innerHTML = '';
-        prevBox.classList.add('hidden');
-      }
-      const titleInp = document.getElementById('jr-title');
-      if (titleInp) titleInp.value = '';
-      const descInp = document.getElementById('jr-desc');
-      if (descInp) descInp.value = '';
-    };
-
-    window.handleJournalFileSelected = (event) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const maxBytes = 5 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        showToast('Ukuran file melebihi batas maksimal 5 MB!', 'error');
-        event.target.value = '';
-        return;
-      }
-
-      const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-      if (!validTypes.includes(file.type)) {
-        showToast('Format file tidak didukung! Gunakan JPG, PNG, WEBP, atau PDF.', 'error');
-        event.target.value = '';
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (uploadEvent) => {
-        const base64Data = uploadEvent.target.result.split(',')[1];
-        state.tempAttachment = {
-          file,
-          base64Data,
-          type: file.type,
-          name: file.name,
-          size: file.size,
-          previewUrl: URL.createObjectURL(file)
-        };
-
-        const nameLbl = document.getElementById('journal-file-name-label');
-        if (nameLbl) nameLbl.textContent = file.name;
-
-        const prevBox = document.getElementById('journal-attachment-preview');
-        if (prevBox) {
-          prevBox.classList.remove('hidden');
-          const isPdf = file.type === 'application/pdf';
-          if (isPdf) {
-            prevBox.innerHTML = `
-              <div class="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl shadow-2xs">
-                <div class="flex items-center gap-2 overflow-hidden">
-                  <span class="text-lg">📄</span>
-                  <div class="overflow-hidden">
-                    <div class="font-bold text-slate-800 truncate text-[11px]">${file.name}</div>
-                    <div class="text-[9px] text-slate-400 font-mono">${(file.size / 1024).toFixed(1)} KB (PDF)</div>
-                  </div>
-                </div>
-                <button type="button" onclick="window.removeTempJournalAttachment()" class="px-2 py-1 bg-rose-50 text-rose-600 rounded-lg font-bold text-[10px] cursor-pointer">Hapus</button>
-              </div>
-            `;
-          } else {
-            // PRATINJAU GAMBAR DENGAN MAX-HEIGHT 120px AGAR TIDAK MENDORONG TOMBOL SIMPAN KELUAR LAYAR
-            prevBox.innerHTML = `
-              <div class="space-y-1">
-                <span class="text-[10px] font-bold text-slate-500 block">Pratinjau Bukti:</span>
-                <div class="relative inline-block rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-900 max-h-32">
-                  <img src="${state.tempAttachment.previewUrl}" alt="Pratinjau" class="max-h-28 w-auto object-contain mx-auto block" />
-                  <button type="button" onclick="window.removeTempJournalAttachment()" class="absolute top-1 right-1 px-2 py-0.5 bg-rose-600 text-white rounded-md font-bold text-[10px] shadow cursor-pointer">X</button>
-                </div>
-              </div>
-            `;
-          }
-        }
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.removeTempJournalAttachment = () => {
-      state.tempAttachment = null;
-      const nameLbl = document.getElementById('journal-file-name-label');
-      if (nameLbl) nameLbl.textContent = 'Belum ada file dipilih';
-      const prevBox = document.getElementById('journal-attachment-preview');
-      if (prevBox) {
-        prevBox.innerHTML = '';
-        prevBox.classList.add('hidden');
-      }
-    };
-
-    window.saveJournal = async (e) => {
-      e.preventDefault();
-      const isSiswa = state.currentUser.role === 'Siswa';
-      const stId = isSiswa ? state.currentUser.id : document.getElementById('jr-student')?.value;
-      const st = state.students.find(s => s.id === stId) || { id: stId, name: state.currentUser.name, classId: state.currentUser.classId || 'Kelas 1' };
-      const nowObj = new Date();
-      const nowTimestamp = nowObj.getTime();
-      const realDateYMD = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
-      const realTimeHM = `${String(nowObj.getHours()).padStart(2, '0')}:${String(nowObj.getMinutes()).padStart(2, '0')}`;
-      const id = 'JRN_' + nowTimestamp;
-
-      let attachmentUrl = '';
-      let attachmentPath = '';
-      let attachmentName = '';
-      let attachmentType = '';
-      let attachmentSize = 0;
-
-      const saveBtn = document.getElementById('btn-save-journal');
-      if (saveBtn) {
-        saveBtn.disabled = true;
-        saveBtn.textContent = '⏳ Mengunggah ke Google Drive & Menyimpan...';
+      // Isi dropdown pilih siswa manual di dalam modal scanner yang terisolasi
+      const manualSel = document.getElementById('modal-manual-student-select');
+      if (manualSel) {
+        manualSel.innerHTML = `<option value="">-- Pilih Siswa --</option>` +
+          state.students.map(s => `<option value="${s.nisn}">${s.name} (${s.classId})</option>`).join('');
       }
 
       try {
@@ -4886,51 +4469,6 @@
               </button>
             `).join('')}
           </nav>
-
-          <div id="modal-camera-scanner" class="hidden fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4 no-print">
-            <div class="bg-white max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-3.5 text-center max-h-[92vh] overflow-y-auto">
-              <div class="flex justify-between items-center">
-                <h3 class="font-black text-base text-slate-900">📷 Pemindai Kamera QR Pelajar</h3>
-                <button onclick="window.stopCameraScanner()" class="px-3 py-1 bg-rose-100 text-rose-700 rounded-xl text-xs font-bold cursor-pointer">Tutup</button>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <select id="camera-device-select" onchange="window.startCameraWithConfig(this.value)" class="hidden flex-1 p-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50 text-slate-800"></select>
-                <button type="button" onclick="window.startCameraWithConfig()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer">🔄 Muat Ulang Kamera</button>
-              </div>
-
-              <div id="qr-reader-box" class="w-full min-h-[220px] bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center text-white text-xs"></div>
-
-              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left space-y-1 text-[11px]">
-                <div class="font-black text-slate-700 uppercase tracking-wider text-[10px]">📊 Diagnostik Scanner Real-Time</div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Status Kamera:</span><span id="diag-cam-status" class="font-bold text-emerald-700">Menyiapkan...</span></div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Status Scanner:</span><span id="diag-scan-status" class="font-bold text-blue-700">Menunggu kamera...</span></div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Hasil QR Terbaca:</span><span id="diag-raw-result" class="font-mono font-bold text-slate-900">-</span></div>
-                <div id="diag-error-msg" class="hidden text-rose-600 font-bold pt-1 border-t border-rose-200"></div>
-              </div>
-
-              <div id="qr-scan-result" class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
-                Arahkan Kartu QR Pelajar ke kamera...
-              </div>
-
-              <div class="p-3 bg-blue-50 border border-blue-200 rounded-2xl space-y-2 text-left">
-                <label class="text-[11px] font-bold text-blue-900 block">📸 Kamera HP / Ambil Foto Kartu QR (Alternatif Anti-Gagal):</label>
-                <input type="file" accept="image/*" capture="environment" onchange="window.handleQrImageFileScan(event)" class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
-              </div>
-
-              <div class="pt-2 border-t text-left space-y-2">
-                <label class="text-[11px] font-bold text-slate-600 block">Atau Pilih / Ketik NISN Siswa Secara Langsung:</label>
-                <div class="flex gap-2">
-                  <select onchange="if(this.value) { document.getElementById('modal-manual-nisn').value = this.value; }" class="w-1/2 p-2 border rounded-xl text-xs font-bold bg-slate-50">
-                    <option value="">-- Pilih Siswa --</option>
-                    ${state.students.map(s => `<option value="${s.nisn}">${s.name} (${s.classId})</option>`).join('')}
-                  </select>
-                  <input type="text" id="modal-manual-nisn" placeholder="NISN..." class="w-1/2 p-2 border rounded-xl text-xs font-mono font-bold" />
-                </div>
-                <button onclick="window.recordAttendance(document.getElementById('modal-manual-nisn').value, 'Hadir', 'Scan Manual')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold cursor-pointer shadow-xs">✅ Catat Hadir Sekarang</button>
-              </div>
-            </div>
-          </div>
 
           ${renderPwaInstallGuideModal()}
         </div>
